@@ -128,8 +128,9 @@ final class Bridge
         $path = preg_replace('~/+~', '/', $path);
         if ($path === '/') throw new RuntimeException('Unsicherer Instagram-Speicherpfad.');
         $cursor = rtrim($path, '/');
+        // @: Outside open_basedir PHP warns and returns false; Kirby would turn the warning into an exception.
         while ($cursor !== dirname($cursor)) {
-            if (is_link($cursor)) throw new RuntimeException('Unsicherer Instagram-Speicherpfad.');
+            if (@is_link($cursor)) throw new RuntimeException('Unsicherer Instagram-Speicherpfad.');
             $cursor = dirname($cursor);
         }
         return rtrim($path, '/');
@@ -141,7 +142,7 @@ final class Bridge
         // Never traverse a symlink in the namespace or in any ancestor.
         $cursor = $path;
         while ($cursor !== dirname($cursor)) {
-            if (is_link($cursor)) throw new RuntimeException('Unsicherer Medienpfad.');
+            if (@is_link($cursor)) throw new RuntimeException('Unsicherer Medienpfad.');
             $cursor = dirname($cursor);
         }
         $real = realpath($path);

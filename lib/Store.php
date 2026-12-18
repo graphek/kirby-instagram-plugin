@@ -301,7 +301,8 @@ final class Store
     private function assertSafePath(string $path): void
     {
         for ($candidate = $path; $candidate !== '/' && $candidate !== '.'; $candidate = dirname($candidate)) {
-            if (is_link($candidate)) throw new RuntimeException('Symbolische Links sind im Feed-Speicher nicht zulässig.');
+            // @: See Bridge::canonicalRoot(), ancestors can lie outside open_basedir.
+            if (@is_link($candidate)) throw new RuntimeException('Symbolische Links sind im Feed-Speicher nicht zulässig.');
         }
     }
 
